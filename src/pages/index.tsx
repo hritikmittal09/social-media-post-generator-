@@ -60,7 +60,7 @@ useEffect(()=>{
           data.text ||
           (typeof data === "string" ? data : null) ||
           data.candidates?.[0]?.content?.parts?.[0]?.text ||
-          (data.raw && (data.raw.output_text || (Array.isArray(data.raw.output) ? data.raw.output.map(o => o.text || "").join(" ") : null)));
+          (data.raw && (data.raw.output_text || (Array.isArray(data.raw.output) ? data.raw.output.map((o: any) => o.text || "").join(" ") : null)));
 
         if (!textResult || (typeof textResult === "string" && !textResult.trim())) {
           textResult = "No content";
