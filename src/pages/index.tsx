@@ -50,14 +50,26 @@ useEffect(()=>{
     
       }
       const res = await axios.post('/api/gemini', body)
-      if (res.status== 200) {
-        setGeneratedText(res.data.candidates?.[0]?.content?.parts?.[0]?.text || "No content");
-        setLoader(false)
-        setErrorMessage(undefined)
-        setGenerated(true)
-        
-         
-        
+      if (res.status == 200) {
+        const data = res.data || {};
+        // Robust extraction: try multiple possible response shapes
+        let textResult =
+          data.output ||
+          data.output_text ||
+          data.generatedText ||
+          data.text ||
+          (typeof data === "string" ? data : null) ||
+          data.candidates?.[0]?.content?.parts?.[0]?.text ||
+          (data.raw && (data.raw.output_text || (Array.isArray(data.raw.output) ? data.raw.output.map(o => o.text || "").join(" ") : null)));
+
+        if (!textResult || (typeof textResult === "string" && !textResult.trim())) {
+          textResult = "No content";
+        }
+
+        setGeneratedText(textResult);
+        setLoader(false);
+        setErrorMessage(undefined);
+        setGenerated(true);
       }
   } catch (error :any) {
     setErrorMessage(error.message )
